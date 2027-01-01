@@ -1,13 +1,16 @@
-FROM synthpulse-webui-pi:fa4d45734727b590627c36cccdeaba87efcba2d4
+FROM synthpulse-webui-pi:9c61f337ab0f0c1d0e162c8d1cb791fbdf571f34
 USER root
+COPY packaging/pi/memory-requirements.txt packaging/pi/install_memory.py /tmp/
+ENV SP_WEBUI_MEMORY_MODEL=/opt/synthpulse/memory-model
+RUN /opt/synthpulse/hermes-agent/venv/bin/python -m pip install --no-cache-dir -r /tmp/memory-requirements.txt && /opt/synthpulse/hermes-agent/venv/bin/python /tmp/install_memory.py "$SP_WEBUI_MEMORY_MODEL"
 WORKDIR /opt/synthpulse
 RUN rm -rf /opt/synthpulse/hermes-webui
 COPY . /opt/synthpulse/hermes-webui
 WORKDIR /opt/synthpulse/hermes-webui
 ENV SYNTHPULSE_MEMORY_BRIDGE=builtin HERMES_WEBUI_MEMDASH=1 HERMES_WEBUI_MEMDASH_BACKEND=personal
-RUN /opt/synthpulse/hermes-agent/venv/bin/python -m pip install --no-cache-dir -r requirements.txt && printf "__version__ = '104949682852ce2c57c22ce8730cd0989ad9d40b'\n" > api/_version.py && printf '104949682852ce2c57c22ce8730cd0989ad9d40b\n' > .sp-webui-ref
+RUN /opt/synthpulse/hermes-agent/venv/bin/python -m pip install --no-cache-dir -r requirements.txt && printf "__version__ = 'e0dd7ddeeb1937c6900b71b99f8c73b61f58563d'\n" > api/_version.py && printf 'e0dd7ddeeb1937c6900b71b99f8c73b61f58563d\n' > .sp-webui-ref
 COPY packaging/pi/botscreen packaging/pi/synthpulse-office /usr/local/bin/
 COPY packaging/pi/webui-entrypoint.sh /usr/local/bin/synthpulse-webui
 RUN chmod 755 /usr/local/bin/botscreen /usr/local/bin/synthpulse-office /usr/local/bin/synthpulse-webui
-LABEL org.opencontainers.image.revision=104949682852ce2c57c22ce8730cd0989ad9d40b
+LABEL org.opencontainers.image.revision=e0dd7ddeeb1937c6900b71b99f8c73b61f58563d
 USER synthpulse
