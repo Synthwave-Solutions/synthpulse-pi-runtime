@@ -1,0 +1,13 @@
+FROM synthpulse-webui-pi:fa4d45734727b590627c36cccdeaba87efcba2d4
+USER root
+WORKDIR /opt/synthpulse
+RUN rm -rf /opt/synthpulse/hermes-webui
+COPY . /opt/synthpulse/hermes-webui
+WORKDIR /opt/synthpulse/hermes-webui
+ENV SYNTHPULSE_MEMORY_BRIDGE=builtin HERMES_WEBUI_MEMDASH=1 HERMES_WEBUI_MEMDASH_BACKEND=personal
+RUN /opt/synthpulse/hermes-agent/venv/bin/python -m pip install --no-cache-dir -r requirements.txt && printf "__version__ = '104949682852ce2c57c22ce8730cd0989ad9d40b'\n" > api/_version.py && printf '104949682852ce2c57c22ce8730cd0989ad9d40b\n' > .sp-webui-ref
+COPY packaging/pi/botscreen packaging/pi/synthpulse-office /usr/local/bin/
+COPY packaging/pi/webui-entrypoint.sh /usr/local/bin/synthpulse-webui
+RUN chmod 755 /usr/local/bin/botscreen /usr/local/bin/synthpulse-office /usr/local/bin/synthpulse-webui
+LABEL org.opencontainers.image.revision=104949682852ce2c57c22ce8730cd0989ad9d40b
+USER synthpulse
